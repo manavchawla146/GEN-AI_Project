@@ -1,0 +1,305 @@
+openapi: 3.0.3
+info:
+  title: Pettry API Documentation
+  version: 1.0.0
+  description: >
+    API specification for the Pettry backend.
+    Includes authentication, user profile, pet profile, help, and FAQ modules.
+
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    FAQ:
+      type: object
+      properties:
+        faq_id:
+          type: integer
+          example: 1
+        question:
+          type: string
+          example: "How can I adopt a pet from Pettry?"
+        answer:
+          type: string
+          example: "Currently, we don't support direct pet adoptions."
+        category:
+          type: string
+          example: "Adoption"
+    PetProfile:
+      type: object
+      properties:
+        pet_id: { type: integer, example: 5 }
+        user_id: { type: integer, example: 1 }
+        name: { type: string, example: "Bella" }
+        pet_type: { type: string, example: "Dog" }
+        breed: { type: string, example: "Labrador" }
+        gender: { type: string, example: "Female" }
+        weight: { type: number, example: 24.5 }
+        date_of_birth: { type: string, format: date, example: "2021-04-15" }
+        image_url: { type: string, example: "/static/uploads/user_1_pet_5.jpg" }
+        medical_conditions: { type: string, example: "None" }
+        dietary_restrictions: { type: string, example: "Gluten-free" }
+        notes: { type: string, example: "Loves walks" }
+    UserProfile:
+      type: object
+      properties:
+        user_id: { type: integer, example: 1 }
+        full_name: { type: string, example: "John Doe" }
+        email: { type: string, example: "john@example.com" }
+        phone: { type: string, example: "+919876543210" }
+        pincode: { type: string, example: "560001" }
+        gender: { type: string, example: "Male" }
+        city: { type: string, example: "Bangalore" }
+        state: { type: string, example: "Karnataka" }
+        country: { type: string, example: "India" }
+        role: { type: string, example: "user" }
+        is_admin: { type: boolean, example: false }
+        profile_image: { type: string, example: "/static/uploads/cpfp_1.png" }
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: FAQs
+    description: Public FAQ endpoints
+  - name: Help
+    description: Contact and Support endpoints
+  - name: Pet Profile
+    description: Manage pets for each user
+  - name: User Profile
+    description: Manage logged-in user's profile
+
+paths:
+
+  /api/faqs/home:
+    get:
+      tags: [FAQs]
+      summary: Get up to 4 active FAQs for the homepage
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FAQ"
+        "500":
+          description: Server error
+
+  /api/help/faqs:
+    get:
+      tags: [Help]
+      summary: Get all active FAQs (searchable and filterable)
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+          description: Search keyword for FAQ questions
+        - in: query
+          name: category
+          schema: { type: string }
+          description: Filter FAQs by category
+      responses:
+        "200":
+          description: List of FAQs grouped by category
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    category: { type: string }
+                    faqs:
+                      type: array
+                      items:
+                        $ref: "#/components/schemas/FAQ"
+
+  /api/help/contact-support:
+    post:
+      tags: [Help]
+      summary: Send message to admin (contact support)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, example: "Alice" }
+                email: { type: string, example: "alice@example.com" }
+                message: { type: string, example: "I need help with my order." }
+      responses:
+        "200":
+          description: Message sent successfully
+        "400":
+          description: Missing required fields
+
+  /api/users/{user_id}/pets:
+    post:
+      tags: [Pet Profile]
+      summary: To add new pet
+      security: [ { BearerAuth: [] } ]
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PetProfile"
+      responses:
+        
+        "403": { description: Unauthorized }
+       
+
+    get:
+      tags: [Pet Profile]
+      summary: List all pets for a user
+      security: [ { BearerAuth: [] } ]
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of pets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pets:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PetProfile"
+
+  /api/users/{user_id}/pets/{pet_id}:
+    get:
+      tags: [Pet Profile]
+      summary: Get pet details by ID
+      security: [ { BearerAuth: [] } ]
+      parameters:
+        - { in: path, name: user_id, required: true, schema: { type: integer } }
+        - { in: path, name: pet_id, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Pet details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PetProfile"
+        "404": { description: Pet not found }
+
+    put:
+      tags: [Pet Profile]
+      summary: Update a pet profile
+      security: [ { BearerAuth: [] } ]
+      parameters:
+        - { in: path, name: user_id, required: true, schema: { type: integer } }
+        - { in: path, name: pet_id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                pet_type: { type: string }
+                file: { type: string, format: binary }
+      responses:
+        "200": { description: Pet updated successfully }
+
+    delete:
+      tags: [Pet Profile]
+      summary: Delete a pet profile
+      security: [ { BearerAuth: [] } ]
+      parameters:
+        - { in: path, name: user_id, required: true, schema: { type: integer } }
+        - { in: path, name: pet_id, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Pet deleted successfully }
+
+  /api/users/{user_id}/pets/{pet_id}/image:
+    post:
+      tags: [Pet Profile]
+      summary: Upload a pet image
+      security: [ { BearerAuth: [] } ]
+      parameters:
+        - { in: path, name: user_id, required: true, schema: { type: integer } }
+        - { in: path, name: pet_id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200": { description: Pet image uploaded successfully }
+
+
+
+  /api/user/profile:
+    get:
+      tags: [User Profile]
+      summary: Get logged-in user's profile
+      security: [ { BearerAuth: [] } ]
+      responses:
+        "200":
+          description: User profile retrieved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "404": { description: User not found }
+
+    put:
+      tags: [User Profile]
+      summary: Update logged-in user's profile
+      security: [ { BearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfile"
+      responses:
+        "200": { description: Profile updated successfully }
+
+  /api/user/profile/image:
+    post:
+      tags: [User Profile]
+      summary: Upload profile image for current user
+      security: [ { BearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200": { description: Profile image uploaded successfully }

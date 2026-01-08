@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <script>
+    window.__ASSISTANT_PROXY_URL__ = "http://localhost:4000";
+  </script>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-signin-client_id"
+      content="279621053408-5n2nqrsj3jdfuchna1qlhshve193a4vh.apps.googleusercontent.com">
+
+    <title>Pettry 🐾 - Buy Pet Products Online</title>
+    <link rel="shortcut icon" href="assets/favicon.ico" type="image/x-icon">
+
+    <!-- *** NEW SCRIPT FOR GOOGLE SIGN-IN *** -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <!-- ************************************ -->
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://resource.trickle.so/vendor_lib/unpkg/lucide-static@0.516.0/font/lucide.css"
+      rel="stylesheet"
+      
+    />
+
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css"
+      crossorigin="anonymous"
+    />
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1976d2">
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+
+    <style type="text/tailwindcss">
+      @layer theme {
+        :root {
+          --primary-color: #ff6b35;
+          --secondary-color: #4ecdc4;
+          --accent-color: #ffe66d;
+          --text-dark: #2c3e50;
+          --text-light: #7f8c8d;
+          --bg-light: #f8f9fa;
+        }
+      }
+      @layer base {
+        body {
+          font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+            sans-serif;
+          color: var(--text-dark);
+        }
+      }
+      @layer components {
+        .btn-primary {
+          @apply px-6 py-3 bg-[var(--primary-color)] text-white rounded-lg font-semibold hover:opacity-90 transition-all duration-200;
+        }
+        .btn-secondary {
+          @apply px-6 py-3 bg-[var(--secondary-color)] text-white rounded-lg font-semibold hover:opacity-90 transition-all duration-200;
+        }
+        .card {
+          @apply bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300;
+        }
+      }
+      @layer utilities {
+        .gradient-bg {
+          background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+        }
+      }
+    </style>
+  </head>
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/service-worker.js')
+        .then(reg => console.log('SW registered:', reg))
+        .catch(err => console.warn('SW registration failed:', err));
+    });
+  }
+</script>
+
+
+  <body class="bg-[var(--bg-light)]">
+    <div id="app"></div>
+    <div id="chat-assistant-root"></div>
+
+
+    <script src="utils/constants.js"></script>
+    <script src="components/Header.js"></script>
+    <script src="components/Footer.js"></script>
+    <script src="components/CartPanel.js"></script>
+    <script src="components/SearchSection.js"></script>
+    <script src="components/ProductCard.js"></script>
+    <script src="components/ProductSection.js"></script>
+    <script src="components/ReviewCard.js"></script>
+    <script src="components/FAQSection.js"></script>
+    <script src="components/VoiceAssistant.js"></script>
+    <script src="components/LoginForm.js"></script>
+    <script src="components/SignupForm.js"></script>
+
+
+    <script src="pages/HomePage.js"></script>
+    <script src="pages/CheckoutPage.js"></script>
+    <script src="pages/LoginPage.js"></script>
+    <script src="pages/SignupPage.js"></script>
+    <script src="pages/OrdersPage.js"></script>
+    <script src="pages/PetProfilePage.js"></script>
+    <script src="pages/ProductDetailsPage.js"></script>
+    <script src="pages/ProfilePage.js"></script>
+    <script src="pages/HelpPage.js"></script>
+    <script src="pages/AboutPage.js"></script>
+    <script src="pages/TermsAndConditionsPage.js"></script>
+    <script src="pages/PrivacyPolicyPage.js"></script>
+
+
+        <script type="module" src="app.js"></script>
+
+  </body>
+</html>
